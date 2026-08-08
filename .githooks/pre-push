@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Guard release versioning and Supabase schema ordering.
+#
+# 1) Version bump belongs BEFORE the push.
+#    A push that changes native code, plugins, or the compiled asset catalog
+#    can't ship as a Shorebird patch (UnpatchableChangeException), so it needs
+#    a new release — and therefore a version bump committed on the branch.
+#    This warns when such a change is pushed without one.
+#
+#    Note this is the inverse of the old rule, which required the release to
+#    exist before the bump could be pushed. Releases are now cut from an
+#    already-bumped commit (scripts/build-ipa.sh no longer mutates pubspec),
+#    so the bump legitimately lands first and no release exists yet.
+#
+# 2) New Supabase migrations must reach the hosted project.
+#    .github/workflows/db-migrate.yml applies them on merge to main, but only
+#    fires when a push actually touches supabase/migrations/**. This flags
+#    migrations that would otherwise sit unapplied — the failure mode that
+#    left 0002-0007 missing in production.
+#
+# Both checks are advisory: they print and exit 0, never blocking a push.
+# Scoped to this repo via core.hooksPath=.githooks (see docs/SETUP.md).
+# Skip entirely with `git push --no-verify`.
+set -euo pipefail
+
+ZERO=0000000000000000000000000000000000000000
+
+# Assets/native code that force a full release rather than an OTA patch.
+# Mirrors the constraint documented in CLAUDE.md and scripts/patch.sh.
+RELEASE_PATHS='^(ios/|android/|pubspec\.lock$|.*\.xcassets/|assets/)'
+
+# Read refs on fd 3, not stdin: the `cat <<EOF >&2` blocks below would
+# otherwise consume the loop's stdin and silently skip the remaining checks
+# (and any further refs) after the first warning fires.
+while read -r _LOCAL_REF LOCAL_SHA _REMOTE_REF REMOTE_SHA <&3; do
+  # Branch deletion, or nothing to push.
+  [ "$LOCAL_SHA" = "$ZERO" ] && continue
+
+  # New branch on the remote: diff against the default branch rather than the
+  # all-zeroes sha, which would list every commit in history.
+  if [ "$REMOTE_SHA" = "$ZERO" ]; then
+    BASE=$(git merge-base origin/main "$LOCAL_SHA" 2>/dev/null || echo "")
+  else
+    BASE=$REMOTE_SHA
+  fi
+  [ -z "$BASE" ] && continue
+
+  CHANGED=$(git diff --name-only "$BASE" "$LOCAL_SHA" 2>/dev/null || echo "")
+  [ -z "$CHANGED" ] && continue
+
+  # --- 1) release-worthy change without a version bump -------------------
+  if grep -qE "$RELEASE_PATHS" <<<"$CHANGED"; then
+    if ! git diff "$BASE" "$LOCAL_SHA" -- pubspec.yaml 2>/dev/null | grep -q '^+version:'; then
+      CURRENT=$(git show "$LOCAL_SHA:pubspec.yaml" | sed -n 's/^version: //p' | tr -d '[:space:]')
+      cat >&2 <<EOF
+
+pre-push: this push changes native/asset files but does not bump pubspec.yaml.
+
+  Changed:
+$(grep -E "$RELEASE_PATHS" <<<"$CHANGED" | sed 's/^/    /' | head -10)
+
+  Such changes can't ship as an OTA patch — they need a new release, and the
+  version should be bumped on this branch before pushing.
+  pubspec.yaml is currently $CURRENT.
+
+  If this really is patch-safe, ignore this warning.
+
+EOF
+    fi
+  fi
+
+  # --- 2) new migrations that need to reach the hosted project -----------
+  MIGRATIONS=$(grep -E '^supabase/migrations/' <<<"$CHANGED" || true)
+  if [ -n "$MIGRATIONS" ]; then
+    cat >&2 <<EOF
+
+pre-push: this push adds or changes Supabase migrations.
+
+$(sed 's/^/    /' <<<"$MIGRATIONS")
+
+  .github/workflows/db-migrate.yml applies these once merged to main.
+  Confirm it turns green — unapplied migrations surface as PGRST205
+  ("Could not find the table in the schema cache") on device.
+
+EOF
+  fi
+done 3<&0
+
+exit 0

@@ -1,0 +1,1258 @@
+{
+  "version": "2026-08-02",
+  "_comment": "Bundled offline vulnerability dataset for the Wi-Fi Security Checker (docs/sub-apps/WIFI_SECURITY_CHECKER.md §6). Deliberately a small curated set of stable, well-known, defensive entries — NOT a CVE mirror. Router CVEs are firmware-version-specific and we cannot read firmware versions, so matching a specific CVE from an OUI alone would manufacture false positives. Vendor entries are phrased as advisory ('has had known issues'), never as a verdict on the user's specific device.",
+  "protocols": [
+    {
+      "id": "OPEN-NET",
+      "match": {
+        "security_type": "open"
+      },
+      "severity": "critical",
+      "title": "Network has no encryption",
+      "detail": "This network sends traffic in the clear. Anyone within radio range can read unencrypted data, and captive-portal logins offer no protection against this.",
+      "advice": "Avoid signing in to anything or entering payment details. Prefer cellular data, or use a trusted VPN for the whole session."
+    },
+    {
+      "id": "WEP-BROKEN",
+      "match": {
+        "security_type": "wep"
+      },
+      "severity": "critical",
+      "title": "WEP encryption is broken",
+      "detail": "WEP has been considered cryptographically broken since 2001 and can be cracked in minutes with commodity tools. Its presence usually also indicates very old, unpatched router firmware.",
+      "advice": "Treat this network as fully open. If it is yours, change it to WPA2 or WPA3 in the router settings."
+    },
+    {
+      "id": "SEC-UNKNOWN",
+      "match": {
+        "security_type": "unknown"
+      },
+      "severity": "medium",
+      "title": "Encryption type could not be determined",
+      "detail": "The system did not report this network's security type, so its encryption could not be confirmed either way.",
+      "advice": "Treat with caution until confirmed. Check the network's details in iOS Settings > Wi-Fi."
+    },
+    {
+      "id": "ENTERPRISE-EAP",
+      "match": {
+        "security_type": "enterprise"
+      },
+      "severity": "info",
+      "title": "Enterprise (EAP) network",
+      "detail": "This network uses per-user credentials rather than a shared passphrase, which prevents other users on the same network from deriving your traffic keys.",
+      "advice": "No action needed. Only accept certificate prompts you recognise."
+    }
+  ],
+  "services": [
+    {
+      "id": "SVC-TELNET",
+      "port": 23,
+      "severity": "critical",
+      "title": "Telnet is exposed on the router",
+      "detail": "Telnet transmits credentials and commands in plaintext across the local network, and is a common target for automated attacks and IoT botnets.",
+      "advice": "Disable telnet in your router's administration settings. If this is not your network, avoid sending anything sensitive over it."
+    },
+    {
+      "id": "SVC-TELNET-ALT",
+      "port": 2323,
+      "severity": "critical",
+      "title": "Telnet is exposed on an alternate port",
+      "detail": "A telnet service is answering on port 2323, a port Mirai-family IoT botnets scan for specifically because it is often left open when telnet is 'disabled' on its standard port.",
+      "advice": "Disable telnet entirely in your router's administration settings — moving it to another port does not protect it."
+    },
+    {
+      "id": "SVC-FTP",
+      "port": 21,
+      "severity": "high",
+      "title": "FTP is exposed on the router",
+      "detail": "FTP sends usernames, passwords and file contents in plaintext across the local network, so anyone on this Wi-Fi can read them. Routers commonly expose it for attached USB storage.",
+      "advice": "Disable FTP on the router, or replace it with SFTP if you need file sharing."
+    },
+    {
+      "id": "SVC-SMB",
+      "port": 445,
+      "severity": "high",
+      "title": "File sharing (SMB) is reachable on the router",
+      "detail": "SMB exposes attached storage to the whole network and has a long history of wormable vulnerabilities. On a network you do not control, it also means your device may be reachable the same way.",
+      "advice": "Turn off network file sharing on the router unless you actively use it, and never leave it enabled on a public network."
+    },
+    {
+      "id": "SVC-UPNP",
+      "port": 1900,
+      "severity": "medium",
+      "title": "UPnP is enabled on the router",
+      "detail": "UPnP lets any device on the network open holes in the router's firewall to the internet without asking you. Malware uses it to expose internal devices, and it has been abused to amplify denial-of-service attacks.",
+      "advice": "Disable UPnP in your router's settings and forward ports manually if something genuinely needs it."
+    },
+    {
+      "id": "SVC-RDP",
+      "port": 3389,
+      "severity": "high",
+      "title": "Remote Desktop is reachable at the router address",
+      "detail": "Remote Desktop is a primary target for credential-stuffing and ransomware operators. Finding it exposed on the gateway of a network you are joining is unusual and worth treating with suspicion.",
+      "advice": "Do not sign in to anything sensitive on this network. If this is your own network, restrict Remote Desktop to a VPN."
+    },
+    {
+      "id": "SVC-SSH",
+      "port": 22,
+      "severity": "medium",
+      "title": "SSH is reachable on the router",
+      "detail": "SSH itself is encrypted, but an administration service reachable from the general Wi-Fi network widens the attack surface, especially if it still uses default credentials.",
+      "advice": "If this is your router, restrict SSH to trusted networks and confirm it does not use default credentials."
+    },
+    {
+      "id": "SVC-HTTP-ADMIN",
+      "port": 80,
+      "severity": "medium",
+      "title": "Router admin page served over plain HTTP",
+      "detail": "The router's administration interface is reachable without encryption, so admin credentials cross the local network in plaintext when anyone signs in.",
+      "advice": "Use the HTTPS admin interface if your router offers one, and make sure the admin password is not the factory default."
+    },
+    {
+      "id": "SVC-HTTPS-ADMIN",
+      "port": 443,
+      "severity": "info",
+      "title": "Router admin page reachable over HTTPS",
+      "detail": "An encrypted administration interface is reachable on the gateway. This is normal, and far preferable to the plain-HTTP equivalent.",
+      "advice": "No action needed, though confirming the admin password is not the factory default is always worthwhile."
+    }
+  ],
+  "vendors": [
+    {
+      "oui": "00:04:0F",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:05:FC",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:0C:6E",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:0E:A6",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:11:2F",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:11:D8",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:13:D4",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:15:F2",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:17:31",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:18:F3",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1A:83",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1A:92",
+      "vendor": "ASUS",
+      "issues": [
+        {
+          "id": "KEV-ASUS",
+          "severity": "medium",
+          "title": "ASUS routers have a history of actively-exploited flaws",
+          "detail": "ASUS networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the ASUS support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:05:5D",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:0D:88",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:0F:3D",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:11:95",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:13:46",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:15:E9",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:17:9A",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:19:5B",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1B:11",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1C:F0",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1E:58",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:21:91",
+      "vendor": "D-Link",
+      "issues": [
+        {
+          "id": "KEV-D-LINK",
+          "severity": "medium",
+          "title": "D-Link routers have a history of actively-exploited flaws",
+          "detail": "D-Link networking equipment accounts for 27 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the D-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1D:AA",
+      "vendor": "DrayTek",
+      "issues": [
+        {
+          "id": "KEV-DRAYTEK",
+          "severity": "medium",
+          "title": "DrayTek routers have a history of actively-exploited flaws",
+          "detail": "DrayTek networking equipment accounts for 5 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the DrayTek support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:50:7F",
+      "vendor": "DrayTek",
+      "issues": [
+        {
+          "id": "KEV-DRAYTEK",
+          "severity": "medium",
+          "title": "DrayTek routers have a history of actively-exploited flaws",
+          "detail": "DrayTek networking equipment accounts for 5 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the DrayTek support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "14:49:BC",
+      "vendor": "DrayTek",
+      "issues": [
+        {
+          "id": "KEV-DRAYTEK",
+          "severity": "medium",
+          "title": "DrayTek routers have a history of actively-exploited flaws",
+          "detail": "DrayTek networking equipment accounts for 5 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the DrayTek support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:09:5B",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:0F:B5",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:14:6C",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:18:4D",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1B:2F",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1E:2A",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1F:33",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:22:3F",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:24:B2",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:26:F2",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:8E:F2",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "04:A1:51",
+      "vendor": "NETGEAR",
+      "issues": [
+        {
+          "id": "KEV-NETGEAR",
+          "severity": "medium",
+          "title": "NETGEAR routers have a history of actively-exploited flaws",
+          "detail": "NETGEAR networking equipment accounts for 8 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2022. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the NETGEAR support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:0A:EB",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:14:78",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:19:E0",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:1D:0F",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:21:27",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:23:CD",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:25:86",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:27:19",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:31:92",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:5F:67",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "04:0F:66",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "04:C8:45",
+      "vendor": "TP-Link",
+      "issues": [
+        {
+          "id": "KEV-TP-LINK",
+          "severity": "medium",
+          "title": "TP-Link routers have a history of actively-exploited flaws",
+          "detail": "TP-Link networking equipment accounts for 6 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the TP-Link support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "04:95:E6",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "08:40:F3",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "0C:85:09",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "50:0F:F5",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "50:2B:73",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "50:DA:9E",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "58:D9:D5",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "74:DD:F0",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "80:9F:E4",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "8C:05:28",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "8C:44:BB",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "B0:DF:C1",
+      "vendor": "Tenda",
+      "issues": [
+        {
+          "id": "KEV-TENDA",
+          "severity": "medium",
+          "title": "Tenda routers have a history of actively-exploited flaws",
+          "detail": "Tenda networking equipment accounts for 3 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2021. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Tenda support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:15:6D",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:27:22",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "04:18:D6",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "0C:EA:14",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "18:E8:29",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "1C:0B:8B",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "1C:6A:1B",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "24:5A:4C",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "24:A4:3C",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "28:70:4E",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "2C:E5:BD",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "44:D9:E7",
+      "vendor": "Ubiquiti",
+      "issues": [
+        {
+          "id": "KEV-UBIQUITI",
+          "severity": "medium",
+          "title": "Ubiquiti routers have a history of actively-exploited flaws",
+          "detail": "Ubiquiti networking equipment accounts for 4 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2026. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis.",
+          "advice": "Find your router's model and check the Ubiquiti support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:13:49",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:19:CB",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:23:F8",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "00:A0:C5",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "04:BF:6D",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "08:26:97",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "10:71:B3",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "10:7B:EF",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "10:C5:FA",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "14:33:75",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "14:36:0E",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    },
+    {
+      "oui": "14:C7:C4",
+      "vendor": "Zyxel",
+      "issues": [
+        {
+          "id": "KEV-ZYXEL",
+          "severity": "medium",
+          "title": "Zyxel routers have a history of actively-exploited flaws",
+          "detail": "Zyxel networking equipment accounts for 12 vulnerabilities in CISA's catalogue of flaws confirmed to be actively exploited, the most recent added in 2025. Whether this particular router is affected depends on its model and firmware version, neither of which can be read from here — so treat this as a prompt to check, not a diagnosis. 2 of them have been linked to ransomware campaigns.",
+          "advice": "Find your router's model and check the Zyxel support site for a firmware update. Also disable WPS and remote administration, and change the admin password if it is still the factory default."
+        }
+      ]
+    }
+  ],
+  "_generated": {
+    "vendors_from": "CISA KEV 2026.07.29 + IEEE OUI registry",
+    "generated_on": "2026-08-02",
+    "note": "vendors[] is generated by tools/build_wifi_dataset.py; protocols[] and services[] are hand-maintained protocol facts."
+  }
+}

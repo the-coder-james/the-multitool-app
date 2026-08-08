@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Delegate to the global hook.
+#
+# Pointing core.hooksPath at .githooks (for this repo's pre-push guard) makes
+# git ignore ~/.git-hooks entirely, which would silently disable the global
+# prepare-commit-msg everywhere in this project. This forwards to it.
+set -euo pipefail
+
+GLOBAL="$HOME/.git-hooks/prepare-commit-msg"
+[ -x "$GLOBAL" ] && exec "$GLOBAL" "$@"
+exit 0

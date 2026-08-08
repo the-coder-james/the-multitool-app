@@ -1,0 +1,129 @@
+# Ship a Shorebird OTA patch when app code lands on main.
+#
+# Skips (green) until all three secrets exist:
+#   SHOREBIRD_TOKEN            — from `shorebird login:ci`
+#   SUPABASE_URL / SUPABASE_ANON_KEY — hosted project (shared with keep-alive)
+# The backend baked into a patch must match the installed release, so this
+# only makes sense once device builds use the hosted backend (.env.prod era).
+#
+# Patches are Dart-only. If a push changes native code/plugins/assets, the
+# patch step fails — that's the signal to bump pubspec version and ship a new
+# IPA (`make ipa`) instead.
+#
+# The bump lands on main before that IPA is built, so pubspec can name a
+# version with no release behind it yet. The pre-flight step below detects
+# that and skips green rather than failing on `Release not found`.
+#
+# Note: macOS runners burn free-tier minutes at 10x; the paths filter keeps
+# this to pushes that actually change app code.
+name: OTA patch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'shorebird.yaml'
+  workflow_dispatch:
+
+concurrency:
+  group: ota-patch
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    # macos-26 carries Xcode 26.x like the Mac that builds releases; a
+    # different Xcode major produces a different Assets.car, which Shorebird
+    # rejects as an unpatchable asset change.
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+    steps:
+      - name: Check secrets
+        id: gate
+        run: |
+          if [ -z "$SHOREBIRD_TOKEN" ] || [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Secrets not set (SHOREBIRD_TOKEN, SUPABASE_URL, SUPABASE_ANON_KEY) — skipping OTA patch."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+
+      - uses: shorebirdtech/setup-shorebird@v1
+        if: steps.gate.outputs.ready == 'true'
+
+      - name: Select Xcode 26.6 (match the release build machine)
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26.6*.app 2>/dev/null | tail -1)
+          XCODE=${XCODE:-$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)}
+          echo "Selecting $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      # Patch the newest release that actually exists, NOT the version
+      # pubspec.yaml names.
+      #
+      # Once a bump lands before `make ipa` (the ordering build-ipa.sh and
+      # .githooks/pre-push now enforce), pubspec names the *next* release --
+      # one Shorebird has never heard of. Patching that fails with
+      # `Release not found`. The installed app on every device is still the
+      # previous release, so that is the correct patch target anyway.
+      - name: Resolve patch target
+        id: target
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          if ! RELEASES=$(shorebird releases list --platform=ios 2>&1); then
+            # A listing failure is a real breakage, not an empty result --
+            # never let it degrade into a silent skip.
+            echo "::error::could not list Shorebird releases" >&2
+            printf '%s\n' "$RELEASES" >&2
+            exit 1
+          fi
+
+          PUBSPEC=$(sed -n 's/^version: //p' pubspec.yaml | tr -d '[:space:]')
+
+          # Rows look like: <id> <version> ios: active <flutter>. Sort by build
+          # number rather than trusting the listing order -- the CLI prints
+          # newest first, and relying on that silently picks the *oldest*
+          # release if it ever changes.
+          LATEST=$(awk '$2 ~ /^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$/ { print $2 }' <<<"$RELEASES" \
+            | sort -t+ -k2 -n | tail -1)
+
+          if [ -z "$LATEST" ]; then
+            echo "target=" >> "$GITHUB_OUTPUT"
+            echo "No iOS releases exist yet — nothing to patch." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          echo "target=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "pubspec: $PUBSPEC · patch target: $LATEST"
+
+          if [ "$PUBSPEC" != "$LATEST" ]; then
+            {
+              echo "### Patching \`$LATEST\`, not \`$PUBSPEC\`"
+              echo
+              echo "\`pubspec.yaml\` is bumped ahead of the newest shipped release,"
+              echo "so \`$PUBSPEC\` has no build behind it yet. Devices are running"
+              echo "\`$LATEST\`, which is what this patch targets."
+              echo
+              echo "Run \`make ipa\` to ship \`$PUBSPEC\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Ship OTA patch
+        if: steps.gate.outputs.ready == 'true' && steps.target.outputs.target != ''
+        run: |
+          # --allow-asset-diffs: NOTICES.Z regenerates when deps change; real
+          # asset changes still need a version bump + new IPA (see scripts/patch.sh).
+          shorebird patch ios --no-codesign --allow-asset-diffs --release-version="${{ steps.target.outputs.target }}" -- \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
